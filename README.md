@@ -1,7 +1,10 @@
 # Pico Launcher Enhanced
 
-[![Latest release](https://img.shields.io/github/v/release/rasalopa/pico-launcher-enhanced?display_name=tag&sort=semver&label=release)](../../releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/rasalopa/pico-launcher-enhanced/total?label=downloads)](../../releases)
+This build adds a touch keyboard and case-insensitive filename search to [Pico Launcher Enhanced v1.12.0](https://github.com/rasalopa/pico-launcher-enhanced/releases/tag/enhanced-v1.12.0).
+
+Tap the magnifying glass or press SELECT + X to search the current folder by the start of a filename. Use the touchscreen or D-pad to type, then tap SEARCH or press START. Press Y in the keyboard or B in the filtered browser to restore the full list.
+
+[![Latest release](https://img.shields.io/github/v/release/Trustnoone737/pico-launcher-enhanced-search?display_name=tag&sort=semver&label=release)](../../releases/latest)
 [![License](https://img.shields.io/github/license/rasalopa/pico-launcher-enhanced)](LICENSE.txt)
 
 A feature fork of [Pico Launcher](https://github.com/LNH-team/pico-launcher) by the LNH team, adding library features inspired by modern consoles, like favorites, play stats and recently played, while staying fully compatible with stock SD cards. It is a drop-in `_picoboot.nds` replacement, and all upstream features remain intact.
@@ -16,7 +19,7 @@ A feature fork of [Pico Launcher](https://github.com/LNH-team/pico-launcher) by 
 
 Everything upstream Pico Launcher offers (display modes, [custom icons, banners & covers](docs/Customization.md) for games *and folders*, [themes](docs/Themes.md), [cheats](docs/Cheats.md), [file associations](docs/FileAssociations.md); see [Usage](docs/Usage.md)), plus:
 
-- **Go back to the launcher from inside a game** (optional): with Pico Loader Enhanced, the second zip in the release, hold L + R + Right + Select for a moment in a DS game, or the keys you set as `exitCombo` in `settings.json`; see [Installation](#optional-the-in-game-exit)
+- **Go back to the launcher from inside a game**: with Pico Loader Enhanced, hold L + R + Right + Select for a moment in a DS game, or use the keys you set as `exitCombo` in `settings.json`; see [Installation](#optional-the-in-game-exit)
 - **A menu instead of a row of icons**: the app bar keeps back and display settings and gains a three-dot button; recently played, favorites, statistics, deletion, a new save for the highlighted DS game and the two filters live in the sheet it opens, each with its name
 - **About sheet**: from the menu's title row: who made what, the exact build and the repository it came from, and a cheat sheet of the controls that have no button
 - **Jump by initial**: press L or R to jump to the next initial letter in a folder sorted by name; the letter you land on shows for a moment at the bottom of the touch screen
@@ -49,7 +52,11 @@ See [Enhanced features](docs/Enhanced.md) for details on each feature.
 
 ## Installation
 
-1. Download `Pico_Launcher_Enhanced.zip` from the [latest release](../../releases/latest).
+For DSpico, download `DSpico-SD-card.zip` from [this project's latest release](../../releases/latest). Extract `_picoboot.nds` and the `_pico` folder to the root of your SD card. The ZIP includes the DSpico loader files and bundled themes.
+
+For other compatible flashcarts, keep the loader files made for that card and use the launcher-only ZIP.
+
+1. Download `Pico_Launcher.zip` from the [latest release](../../releases/latest).
 2. Take `LAUNCHER.nds` out of it, rename it to `_picoboot.nds` and place it in the root of your SD card, replacing the existing one.
 
 No other changes to your SD card are needed: themes, covers and the `_pico` folder from a stock setup keep working as-is.
@@ -61,7 +68,7 @@ On another flashcart, like an R4 or a DSTT, the steps are the same when the card
 
 ### Optional: the in-game exit
 
-The release also has a second zip, Pico Loader Enhanced: a version of Pico Loader that lets you go back to the launcher from inside a DS game by holding L + R + Right + Select for a moment. To use it, copy its `picoLoader7.bin` and `picoLoader9.bin` into `/_pico/`, over the official ones. It is optional: without it the launcher works as before, but play time, the language per game and your own exit keys stay off. It is the DSpico build, so on another flashcart keep the loader made for that card. Which games get the exit, and the known issues, are in the [release notes](../../releases/latest).
+The DSpico SD-card ZIP includes Pico Loader Enhanced v1.1.0. To return to the launcher from a DS game, hold L + R + Right + Select for a moment. On another flashcart keep the loader made for that card. See the [upstream release notes](https://github.com/rasalopa/pico-launcher-enhanced/releases/tag/enhanced-v1.12.0) for game compatibility and known issues.
 
 ## Building from source
 We recommend using WSL (Windows Subsystem for Linux), or MSYS2 to compile this repository.

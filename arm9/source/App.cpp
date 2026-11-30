@@ -24,6 +24,7 @@
 #include "romBrowser/DisplayMode/RomBrowserDisplayModeFactory.h"
 #include "romBrowser/Theme/Material/MaterialThemeFileIconFactory.h"
 #include "romBrowser/views/NdsGameDetailsBottomSheetView.h"
+#include "romBrowser/views/SearchBottomSheetView.h"
 #include "romBrowser/views/cheats/CheatsBottomSheetView.h"
 #include "romBrowser/views/recents/RecentsBottomSheetView.h"
 #include "romBrowser/views/statistics/StatisticsBottomSheetView.h"
@@ -467,6 +468,31 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
         case RomBrowserStateTrigger::HideSavePicker:
         {
             HandleHideSavePickerTrigger();
+            break;
+        }
+        case RomBrowserStateTrigger::ShowSearch:
+        {
+            auto searchDialog = SearchBottomSheetView::CreateShared(
+                &_romBrowserController, &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
+            _dialogPresenter.ShowDialog(std::move(searchDialog));
+            break;
+        }
+        case RomBrowserStateTrigger::ApplySearch:
+        {
+            _dialogPresenter.CloseDialog();
+            _changeDisplayMode = true;
+            if (_toast && _romBrowserController.GetSearchQuery()[0] &&
+                _romBrowserController.GetRomBrowserViewModel()->GetFileInfoManager().GetItemCount() == 0)
+            {
+                _toast->Show("No matching files");
+            }
+            break;
+        }
+        case RomBrowserStateTrigger::HideSearch:
+        {
+            _dialogPresenter.CloseDialog();
+            if (!_dialogPresenter.GetOldFocus())
+                _romBrowserBottomScreenView->Focus(_focusManager);
             break;
         }
         case RomBrowserStateTrigger::Navigate:
@@ -1019,12 +1045,18 @@ void App::HandleInput()
         _screenshotHoldArmed = true;
     }
     else if (_screenshotHoldArmed && !_fadeIn &&
+        _romBrowserController.GetStateMachine().GetCurrentState() != RomBrowserState::Search &&
         ++_screenshotHoldFrames == kScreenshotHoldFrames)
     {
         _screenshot.RequestBothScreens();
     }
 
     if (!_dialogPresenter.IsBottomSheetVisible() &&
+        _inputRepeater.Triggered(InputKey::X) && _inputRepeater.Current(InputKey::Select))
+    {
+        _romBrowserController.ShowSearch();
+    }
+    else if (!_dialogPresenter.IsBottomSheetVisible() &&
         _inputRepeater.Triggered(InputKey::A) && _inputRepeater.Current(InputKey::Select))
     {
         // SELECT + A launches a random game. The chord is claimed here, before

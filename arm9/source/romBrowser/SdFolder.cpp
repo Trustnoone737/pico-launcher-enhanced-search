@@ -19,6 +19,7 @@ std::unique_ptr<const FileInfo*[]> SdFolder::FilterAndSort(
 {
     auto sortedFilteredFiles = std::make_unique<const FileInfo*[]>(_fileCount);
     u32 filteredCount = 0;
+    const auto searchLength = strlen(filterSortParams.searchPrefix);
     for (int i = 0; i < _fileCount; i++)
     {
         const FileInfo* file = _files[i];
@@ -51,6 +52,10 @@ std::unique_ptr<const FileInfo*[]> SdFolder::FilterAndSort(
         }
         if (filterSortParams.hideEmptyFolders &&
             classification == FileTypeClassification::Folder && file->IsEmptyFolder())
+        {
+            continue;
+        }
+        if (searchLength && strncasecmp(file->GetFileName(), filterSortParams.searchPrefix, searchLength) != 0)
         {
             continue;
         }

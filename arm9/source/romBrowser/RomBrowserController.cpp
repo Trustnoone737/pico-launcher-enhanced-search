@@ -38,10 +38,37 @@ RomBrowserController::RomBrowserController(
         backlight_setLevel(backlightLevel);
 }
 
+void RomBrowserController::NavigateUp()
+{
+    if (_searchQuery[0])
+    {
+        _searchQuery[0] = 0;
+        _stateMachine.Fire(RomBrowserStateTrigger::ChangeDisplayMode);
+        return;
+    }
+    NavigateToPath("..");
+}
+
 void RomBrowserController::NavigateToPath(const TCHAR* name)
 {
     StringUtil::Copy(_navigatePath, name, sizeof(_navigatePath) / sizeof(_navigatePath[0]));
     _stateMachine.Fire(RomBrowserStateTrigger::Navigate);
+}
+
+void RomBrowserController::ShowSearch()
+{
+    _stateMachine.Fire(RomBrowserStateTrigger::ShowSearch);
+}
+
+void RomBrowserController::HideSearch()
+{
+    _stateMachine.Fire(RomBrowserStateTrigger::HideSearch);
+}
+
+void RomBrowserController::ApplySearchQuery(const char* query)
+{
+    StringUtil::Copy(_searchQuery, query, sizeof(_searchQuery));
+    _stateMachine.Fire(RomBrowserStateTrigger::ApplySearch);
 }
 
 void RomBrowserController::LaunchFile(const FileInfo& fileInfo, const char* gameCode)
@@ -648,6 +675,7 @@ void RomBrowserController::HandleTrigger()
             break;
 
         case RomBrowserStateTrigger::ChangeDisplayMode:
+        case RomBrowserStateTrigger::ApplySearch:
             HandleChangeDisplayModeTrigger();
             break;
 
@@ -663,6 +691,7 @@ void RomBrowserController::HandleTrigger()
 void RomBrowserController::HandleNavigateTrigger()
 {
     LOG_DEBUG("RomBrowserStateTrigger::Navigate\n");
+    _searchQuery[0] = 0;
     _navigateTask = _ioTaskQueue->Enqueue([this] (const vu8& cancelRequested)
     {
         if (!_coverRepository)

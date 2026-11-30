@@ -27,6 +27,7 @@ public:
             || state == RomBrowserState::Menu
             || state == RomBrowserState::About
             || state == RomBrowserState::SavePicker
+            || state == RomBrowserState::Search
             || state == RomBrowserState::Launching
             || state == RomBrowserState::GoingToSettingsScreen;
     }

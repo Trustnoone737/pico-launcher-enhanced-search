@@ -18,6 +18,11 @@ public:
         _romBrowserController->ShowMenu();
     }
 
+    void ShowSearch()
+    {
+        _romBrowserController->ShowSearch();
+    }
+
     void ShowDisplaySettings()
     {
         _romBrowserController->ShowDisplaySettings();

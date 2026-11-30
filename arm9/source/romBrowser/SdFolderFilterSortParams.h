@@ -27,6 +27,7 @@ public:
     /// @brief When true, folders named "saves" are dropped: with the saves folder setting
     ///        on they hold save files the browser has nothing to show for.
     bool hideSavesFolders = false;
+    const char* searchPrefix = "";
     const IGameDataService* gameDataService = nullptr;
 
     SdFolderFilterSortParams() { }

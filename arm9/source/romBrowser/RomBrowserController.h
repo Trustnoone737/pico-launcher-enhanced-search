@@ -20,12 +20,12 @@ public:
         IGameDataService* gameDataService, IBgmService* bgmService,
         TaskQueueBase* ioTaskQueue, TaskQueueBase* bgTaskQueue);
 
-    void NavigateUp() override
-    {
-        NavigateToPath("..");
-    }
-
+    void NavigateUp() override;
     void NavigateToPath(const TCHAR* name) override;
+    void ShowSearch() override;
+    void HideSearch() override;
+    void ApplySearchQuery(const char* query) override;
+    const char* GetSearchQuery() const override { return _searchQuery; }
     void LaunchFile(const FileInfo& fileInfo, const char* gameCode) override;
     void LaunchRandomGame() override;
     void LaunchSaveSlot(u32 saveSlot) override;
@@ -140,6 +140,7 @@ private:
     TaskQueueBase* _ioTaskQueue;
     TaskQueueBase* _bgTaskQueue;
     bool _favoritesFilter = false;
+    char _searchQuery[64] {};
     CompletedFilter _completedFilter = CompletedFilter::All;
     bool _bigStepJumpPending = false;
     TCHAR _triggerGameCode[8];

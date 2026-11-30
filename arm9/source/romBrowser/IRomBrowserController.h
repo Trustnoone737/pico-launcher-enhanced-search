@@ -23,6 +23,10 @@ public:
 
     virtual void NavigateUp() = 0;
     virtual void NavigateToPath(const TCHAR* name) = 0;
+    virtual void ShowSearch() = 0;
+    virtual void HideSearch() = 0;
+    virtual void ApplySearchQuery(const char* query) = 0;
+    virtual const char* GetSearchQuery() const = 0;
     /// @brief gameCode is the file's internal game code when the caller has
     ///        it loaded, or nullptr; it keys the game's persisted data. A DS game
     ///        with saves besides its main one opens the save picker instead.

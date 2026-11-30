@@ -14,12 +14,26 @@
 #include "../DisplayMode/RomBrowserDisplayMode.h"
 #include "RomBrowserAppBarView.h"
 
+// 16x16, 4bpp tiled magnifying glass. Pixels use palette index 15 so the
+// icon receives the full app-bar foreground colour instead of appearing blank.
+alignas(4) static const u8 sSearchIconTiles[] =
+{
+    0x00, 0xf0, 0xff, 0xff, 0x00, 0xff, 0xff, 0xff, 0xf0, 0x0f, 0x00, 0x00, 0xff, 0x00, 0x00, 0x00,
+    0xff, 0x00, 0x00, 0x00, 0xff, 0x00, 0x00, 0x00, 0xff, 0x00, 0x00, 0x00, 0xf0, 0x0f, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x0f, 0x00, 0x00, 0x00, 0xff, 0x00, 0x00, 0x00, 0xf0, 0x0f, 0x00, 0x00,
+    0xf0, 0x0f, 0x00, 0x00, 0xf0, 0x0f, 0x00, 0x00, 0xf0, 0x0f, 0x00, 0x00, 0xff, 0x00, 0x00, 0x00,
+    0x00, 0xff, 0xff, 0xff, 0x00, 0xf0, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0xff, 0x0f, 0x00, 0x00, 0xff, 0xff, 0x00, 0x00, 0xff, 0xff, 0x0f, 0x00, 0xf0, 0xff, 0xff, 0x00,
+    0x00, 0xff, 0xff, 0x0f, 0x00, 0xf0, 0xff, 0xff, 0x00, 0x00, 0xff, 0xff, 0x00, 0x00, 0xf0, 0x0f
+};
+
 RomBrowserAppBarView::RomBrowserAppBarView(
     RomBrowserAppBarViewModel* viewModel, const RomBrowserDisplayMode& displayMode,
     const IRomBrowserViewFactory* romBrowserViewFactory)
     : _viewModel(viewModel)
 {
-    _appBarView = displayMode.CreateAppBarView(romBrowserViewFactory, 1, 2);
+    _appBarView = displayMode.CreateAppBarView(romBrowserViewFactory, 1, 3);
     AddChildTail(_appBarView.GetPointer());
 
     _appBarView->SetButtonAction(APP_BAR_BUTTON_BACK, [] (IconButtonView* sender, void* arg)
@@ -33,6 +47,10 @@ RomBrowserAppBarView::RomBrowserAppBarView(
     _appBarView->SetButtonAction(APP_BAR_BUTTON_DISPLAY_SETTINGS, [] (IconButtonView* sender, void* arg)
     {
         ((RomBrowserAppBarViewModel*)arg)->ShowDisplaySettings();
+    }, _viewModel);
+    _appBarView->SetButtonAction(APP_BAR_BUTTON_SEARCH, [] (IconButtonView* sender, void* arg)
+    {
+        ((RomBrowserAppBarViewModel*)arg)->ShowSearch();
     }, _viewModel);
 }
 
@@ -54,6 +72,10 @@ void RomBrowserAppBarView::InitVram(const VramContext& vramContext)
         u32 moreIconVramOffset = objVramManager->Alloc(moreIconTilesLen);
         dma_ntrCopy32(3, moreIconTiles, objVramManager->GetVramAddress(moreIconVramOffset), moreIconTilesLen);
         _appBarView->SetButtonIcon(APP_BAR_BUTTON_MENU, moreIconVramOffset);
+
+        const u32 searchIconVramOffset = objVramManager->Alloc(sizeof(sSearchIconTiles));
+        dma_ntrCopy32(3, sSearchIconTiles, objVramManager->GetVramAddress(searchIconVramOffset), sizeof(sSearchIconTiles));
+        _appBarView->SetButtonIcon(APP_BAR_BUTTON_SEARCH, searchIconVramOffset);
 
         // u32 settingsIconVramOffset = objVramManager->Alloc(settingsIconTilesLen);
         // dma_ntrCopy32(3, settingsIconTiles, objVramManager->GetVramAddress(settingsIconVramOffset), settingsIconTilesLen);
