@@ -4,6 +4,9 @@ on:
   release:
     types: [published]
 
+permissions:
+  contents: write
+
 jobs:
   pico_launcher:
     runs-on: ubuntu-latest
@@ -14,18 +17,21 @@ jobs:
         uses: actions/checkout@v4
         with:
           submodules: true
-      - name: Install zip
+      - name: Install packaging tools
         run:
-          apt-get update && apt-get -y install zip
+          apt-get update && apt-get install -y --no-install-recommends zip python3 ca-certificates
       - name: Run build script
         run: |
           make
+      - name: Package the DSpico SD card
+        run: python3 tools/package_dspico.py --output DSpico-SD-card.zip
       - name: Publish build to GH Actions
         uses: actions/upload-artifact@v4
         with:
           path: |
             _pico/
             LAUNCHER.nds
+            DSpico-SD-card.zip
           name: Pico_Launcher
       - name: Package for release
         run: |
@@ -35,5 +41,7 @@ jobs:
       - name: Release
         uses: softprops/action-gh-release@v2
         with:
+          fail_on_unmatched_files: true
           files: |
             Pico_Launcher.zip
+            DSpico-SD-card.zip

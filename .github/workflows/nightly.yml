@@ -10,6 +10,9 @@ on:
       - 'README.md'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   pico_launcher:
     runs-on: ubuntu-latest
@@ -23,10 +26,18 @@ jobs:
       - name: Run build script
         run: |
           make
+      - name: Package the DSpico SD card
+        run: |
+          if ! command -v python3 >/dev/null || [ ! -s /etc/ssl/certs/ca-certificates.crt ]; then
+            apt-get update
+            apt-get install -y --no-install-recommends python3 ca-certificates
+          fi
+          python3 tools/package_dspico.py --output DSpico-SD-card.zip
       - name: Publish build to GH Actions
         uses: actions/upload-artifact@v4
         with:
           path: |
             _pico/
             LAUNCHER.nds
+            DSpico-SD-card.zip
           name: Pico_Launcher
